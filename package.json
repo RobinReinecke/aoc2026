@@ -1,0 +1,12 @@
+{
+  "name": "aoc2026",
+  "type": "module",
+  "scripts": {
+    "day1": "tsx day1/task.ts day1/input.txt"
+  },
+  "dependencies": {
+    "@types/node": "26.6.11",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2"
+  }
+}
