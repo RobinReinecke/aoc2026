@@ -1,0 +1,24 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "node",
+      "request": "launch",
+      "name": "Debug current day",
+      "runtimeArgs": ["--import", "tsx"],
+      "program": "${fileDirname}/task.ts",
+      "args": ["${fileDirname}/${input:inputFile}.txt"],
+      "cwd": "${workspaceFolder}",
+      "skipFiles": ["<node_internals>/**"]
+    }
+  ],
+  "inputs": [
+    {
+      "id": "inputFile",
+      "type": "pickString",
+      "description": "Which input file?",
+      "options": ["example", "input"],
+      "default": "example"
+    }
+  ]
+}

@@ -2,8 +2,7 @@
   "name": "aoc2026",
   "type": "module",
   "scripts": {
-    "day1": "tsx day1/task.ts day1/input.txt",
-    "day2": "tsx day2/task1.ts day2/input.txt"
+    "start": "tsx run.ts"
   },
   "dependencies": {
     "@types/node": "26.6.11",
