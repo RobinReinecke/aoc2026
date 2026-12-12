@@ -70,11 +70,78 @@ function minimumInstructions(grid: string[]): number {
     .reduce((sum, distance) => sum + distance, 0);
 }
 
-const product = regions
-  .map(minimumInstructions)
-  .reduce(
-    (accumulator, instructions) => accumulator * BigInt(instructions),
-    1n,
-  );
+// Broadcast mode: every instruction moves all robots at once, so the state is
+// the positions of all robots together.
+// Search these states with A* instead of BFS. BFS ran out of memory...
+function minimumBroadcastInstructions(grid: string[]): number {
+  const isFree = (p: Position) => {
+    const tile = grid[p.row]?.[p.column];
+    return tile !== undefined && tile !== '#';
+  };
 
-console.log(product.toString());
+  const key = (robots: Position[]) =>
+    robots.map((p) => `${p.row},${p.column}`).join(';');
+
+  const distanceCache = new Map<string, number>();
+
+  const distanceToShelter = (p: Position) => {
+    const cacheKey = `${p.row},${p.column}`;
+    if (!distanceCache.has(cacheKey)) {
+      distanceCache.set(cacheKey, distanceToNearestShelter(grid, p));
+    }
+    return distanceCache.get(cacheKey)!;
+  };
+
+  // We need at least as many instructions as the robot furthest from its shelter is away.
+  const lowerBound = (robots: Position[]) =>
+    Math.max(...robots.map(distanceToShelter));
+
+  // buckets[n] holds states that have `n = instructions so far + lower bound`
+  const buckets: [Position[], number][][] = [];
+  const fewestInstructions = new Map<string, number>();
+
+  const push = (robots: Position[], instructions: number) => {
+    const stateKey = key(robots);
+    if (instructions >= (fewestInstructions.get(stateKey) ?? Infinity)) return;
+
+    fewestInstructions.set(stateKey, instructions);
+    (buckets[instructions + lowerBound(robots)] ??= []).push([
+      robots,
+      instructions,
+    ]);
+  };
+
+  push(findTiles(grid, '@'), 0);
+
+  for (let estimate = 0; estimate < buckets.length; estimate++) {
+    for (const [robots, instructions] of buckets[estimate] ?? []) {
+      if (instructions > fewestInstructions.get(key(robots))!) continue; // outdated entry
+      if (lowerBound(robots) === 0) return instructions; // all robots in shelters
+
+      for (const direction of directions) {
+        const next = robots.map((p) => {
+          const moved = {
+            row: p.row + direction.row,
+            column: p.column + direction.column,
+          };
+          return isFree(moved) ? moved : p; // blocked robots stay put
+        });
+
+        push(next, instructions + 1);
+      }
+    }
+  }
+
+  throw new Error('Why are we here?');
+}
+
+const product = (count: (grid: string[]) => number) =>
+  regions
+    .map(count)
+    .reduce(
+      (accumulator, instructions) => accumulator * BigInt(instructions),
+      1n,
+    );
+
+console.log('Part 1:', product(minimumInstructions).toString());
+console.log('Part 2:', product(minimumBroadcastInstructions).toString());
